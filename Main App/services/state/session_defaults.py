@@ -37,6 +37,8 @@ def initial_session_defaults():
         "last_exercise_type": "Squats",
         "coach_feedback": None,
         "audio_to_play": None,
+        "coach_language": "English",
+        "voice_style": "Male Coach",
 
         # Workout plan (set before starting)
         "workout_started": False,

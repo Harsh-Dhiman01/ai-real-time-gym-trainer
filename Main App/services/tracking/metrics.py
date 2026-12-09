@@ -76,6 +76,8 @@ def sync_metrics_update(context):
         return
 
     result = None
+    language = st.session_state.get("coach_language", "English")
+    voice_style = st.session_state.get("voice_style", "Male Coach")
 
     if workout_completed and not st.session_state.get("last_notified_workout_complete", False):
         st.session_state.last_notified_workout_complete = True
@@ -83,24 +85,32 @@ def sync_metrics_update(context):
             event="workout_completed",
             exercise=exercise,
             metrics=latest_metrics,
+            language=language,
+            voice_style=voice_style,
         )
     elif set_just_completed:
         result = voice_pipeline.process_event(
             event="set_completed",
             exercise=exercise,
             metrics=latest_metrics,
+            language=language,
+            voice_style=voice_style,
         )
     elif not latest_metrics.get("pose_detected", True):
         result = voice_pipeline.process_event(
             event="no_pose_detected",
             exercise=exercise,
             metrics={"issue": "No pose detected! Please step into the camera frame."},
+            language=language,
+            voice_style=voice_style,
         )
     else:
         result = voice_pipeline.process_event(
             event="ongoing_form_check",
             exercise=exercise,
             metrics=latest_metrics,
+            language=language,
+            voice_style=voice_style,
         )
 
     if result:

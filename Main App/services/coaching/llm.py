@@ -10,17 +10,41 @@ DEFAULT_GROQ_MODELS = [
 ]
 
 _FALLBACK_CUES = {
-    "workout_started": "Let's go! Stay focused and keep your form tight.",
-    "set_completed": "Great set! Take a quick breather and stay locked in.",
-    "workout_completed": "Awesome work today! You crushed the session.",
-    "no_pose_detected": "Step back slightly so your full body stays in frame.",
+    "English": {
+        "workout_started": "Let's go! Stay focused and keep your form tight.",
+        "set_completed": "Great set! Take a quick breather and stay locked in.",
+        "workout_completed": "Awesome work today! You crushed the session.",
+        "no_pose_detected": "Step back slightly so your full body stays in frame.",
+        "test_voice": "Apna AI Coach is ready! Keep your form clean and crush every rep.",
+    },
+    "Hinglish": {
+        "workout_started": "Chalo shuru karte hain! Form tight rakho aur har rep par focus karo.",
+        "set_completed": "Shabash, zabardast set! Thoda saans lo aur agle set ke liye ready raho.",
+        "workout_completed": "Kamaal kar diya! Aaj ka workout complete ho gaya, great job!",
+        "no_pose_detected": "Thoda peeche hato taaki aapki poori body camera frame mein dikhe.",
+        "test_voice": "Apna AI Coach ready hai! Back straight rakho aur har rep solid maaro.",
+    },
+}
+
+_HINGLISH_ISSUE_HINTS = {
+    "not deep enough": "Thoda aur neeche jao squat mein, depth poori karo!",
+    "leaning too far forward": "Aage mat jhuko, chest up aur back straight rakho!",
+    "body is not straight": "Body bilkul seedhi rakho, plank position tight karo!",
+    "hips are sagging": "Hips neeche gir rahe hain, core tight karke upar rakho!",
+    "hips are too high": "Hips thode neeche lao taaki body straight line mein rahe!",
+    "swinging their torso": "Body mat hilao, bilkul still rehkar dumbbell curl karo!",
+    "elbow is drifting": "Elbow ko apni side se chipka kar rakho, bahar mat jaane do!",
+    "arching their lower back": "Lower back zyada arch ho rahi hai, core tight rakho!",
+    "Slight back arch": "Core brace karo aur back neutral rakho press karte waqt!",
+    "losing balance": "Balance sambhalo, dono pair hip-width par rakho!",
+    "No pose detected": "Thoda peeche hato taaki poori body camera mein dikhe!",
 }
 
 
 class LLMCoach:
-    """Generates short real-time coaching cues using Groq chat completions."""
+    """Generates short real-time coaching cues using Groq chat completions or local fallbacks."""
 
-    def __init__(self, groq_client, model: str | None = None):
+    def __init__(self, groq_client=None, model: str | None = None):
         self.client = groq_client
         self.history = []
         self.system_prompt = PROMPT
@@ -36,6 +60,8 @@ class LLMCoach:
         return cleaned.strip()
 
     def _discover_fallback_model(self, excluded: set[str]) -> str | None:
+        if not self.client:
+            return None
         try:
             models_resp = self.client.models.list()
             for m in getattr(models_resp, "data", []) or []:
@@ -50,13 +76,36 @@ class LLMCoach:
             return None
         return None
 
-    def give_feedback(self, event, issue):
+    @staticmethod
+    def _fallback_cue(event: str, issue: str | None, language: str) -> str:
+        lang_key = "Hinglish" if language == "Hinglish" else "English"
+        if issue:
+            if lang_key == "Hinglish":
+                for needle, cue in _HINGLISH_ISSUE_HINTS.items():
+                    if needle.lower() in issue.lower():
+                        return cue
+            return issue
+        cues = _FALLBACK_CUES[lang_key]
+        default_msg = "Har rep control ke saath maaro, you got this!" if lang_key == "Hinglish" else "Keep going, stay controlled on every rep!"
+        return cues.get(event, default_msg)
+
+    def give_feedback(self, event, issue, language="English"):
+        if not self.client:
+            return self._fallback_cue(event, issue, language)
+
+        lang_instruction = (
+            "\n\n### Language Mode\nRespond in natural conversational Hinglish "
+            "(Hindi written in Roman/English script, e.g., 'Thoda aur neeche jao, back straight rakho!')."
+            if language == "Hinglish"
+            else ""
+        )
+
         prompt = f"Event: {event}"
         if issue:
             prompt += f" Form Issue: {issue}"
 
         messages = [
-            {"role": "system", "content": self.system_prompt},
+            {"role": "system", "content": self.system_prompt + lang_instruction},
             *self.history[-10:],
             {"role": "user", "content": prompt},
         ]
@@ -94,8 +143,4 @@ class LLMCoach:
             except Exception:
                 break
 
-        if issue:
-            return issue
-        return _FALLBACK_CUES.get(event, "Keep going, stay controlled on every rep!")
-
-    
+        return self._fallback_cue(event, issue, language)

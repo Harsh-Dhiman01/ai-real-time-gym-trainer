@@ -63,12 +63,12 @@ class VoicePipeline:
 
         return None
 
-    def process_event(self, event, exercise, metrics):
+    def process_event(self, event, exercise, metrics, language="English", voice_style="Male Coach"):
         issue = self._find_form_issue(exercise, metrics)
 
         now = time.time()
 
-        is_major_issue = event in ["workout_started", "set_completed", "workout_completed"]
+        is_major_issue = event in ["workout_started", "set_completed", "workout_completed", "test_voice"]
 
         if not is_major_issue:
             if not issue:
@@ -77,11 +77,11 @@ class VoicePipeline:
             if now - self.last_spoken_at < 5:
                 return None
             
-        text = self.llm.give_feedback(event, issue)
+        text = self.llm.give_feedback(event, issue, language=language)
         if not text:
             return None
 
-        voice = self.tts.speak(text)
+        voice = self.tts.speak(text, language=language, voice_style=voice_style)
 
         self.last_spoken_at = now
 

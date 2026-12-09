@@ -54,21 +54,21 @@ def main():
     initial_session_defaults()
 
     if "voice_pipeline" not in st.session_state:
-        try:
-            api_key = _get_config_value("GROQ_API_KEY")
-            if api_key:
-                groq_model = _get_config_value("GROQ_MODEL") or None
+        groq_client = None
+        groq_model = _get_config_value("GROQ_MODEL") or None
+        api_key = _get_config_value("GROQ_API_KEY")
+        if api_key:
+            try:
                 groq_client = Groq(api_key=api_key)
-                llm_coach = LLMCoach(groq_client, model=groq_model)
-                tts = TextToSpeech()
-                st.session_state.voice_pipeline = VoicePipeline(llm_coach, tts)
                 st.session_state.voice_disabled_reason = None
-            else:
-                st.session_state.voice_pipeline = None
-                st.session_state.voice_disabled_reason = "GROQ_API_KEY is not configured; AI voice coaching is disabled."
-        except Exception:
-            st.session_state.voice_pipeline = None
-            st.session_state.voice_disabled_reason = "Could not initialize AI voice coach."
+            except Exception:
+                st.session_state.voice_disabled_reason = "Groq client init failed; using built-in voice cues."
+        else:
+            st.session_state.voice_disabled_reason = "Built-in Neural Voice active (add GROQ_API_KEY for Groq AI cues)."
+
+        llm_coach = LLMCoach(groq_client, model=groq_model)
+        tts = TextToSpeech()
+        st.session_state.voice_pipeline = VoicePipeline(llm_coach, tts)
 
     workout_started = st.session_state.get("workout_started", False)
     
@@ -77,6 +77,25 @@ def main():
 
         if st.session_state.username:
             st.caption(f"👤 Login as {st.session_state.username}")
+
+        st.divider()
+
+        st.subheader("AI Voice Coach")
+        coach_language = st.radio("Coach Language", ["English", "Hinglish"], horizontal=True, key="coach_language")
+        voice_style = st.selectbox("Voice Style", ["Male Coach", "Female Coach", "Indian Accent"], key="voice_style")
+
+        if st.button("🔊 Test AI Voice", width="stretch", key="test_voice_button"):
+            if st.session_state.voice_pipeline:
+                result = st.session_state.voice_pipeline.process_event(
+                    event="test_voice",
+                    exercise=st.session_state.get("plan_exercise", "Squats"),
+                    metrics={},
+                    language=coach_language,
+                    voice_style=voice_style,
+                )
+                if result:
+                    st.session_state.audio_to_play, st.session_state.coach_feedback = result
+                st.rerun()
 
         st.divider()
 
@@ -105,7 +124,9 @@ def main():
                     result = st.session_state.voice_pipeline.process_event(
                         event="workout_started",
                         exercise=plan_exercise,
-                        metrics={}
+                        metrics={},
+                        language=coach_language,
+                        voice_style=voice_style,
                     )
                     
                     if result:
@@ -128,7 +149,9 @@ def main():
                     result = st.session_state.voice_pipeline.process_event(
                         event="workout_completed",
                         exercise=exercise,
-                        metrics={}
+                        metrics={},
+                        language=coach_language,
+                        voice_style=voice_style,
                     )
                     if result:
                         st.session_state.audio_to_play, st.session_state.coach_feedback = result
