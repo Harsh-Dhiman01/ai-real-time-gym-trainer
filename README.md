@@ -10,7 +10,7 @@ Real-time pose detection and proactive AI voice coaching using **MediaPipe Pose 
 2. Go to [share.streamlit.io](https://share.streamlit.io/) and click **Create app**.
 3. Select your repository, branch (`main`), and set **Main file path** to:
    ```text
-   Main App/main.py
+   streamlit_app.py
    ```
 4. Open **Advanced settings** → choose **Python 3.11** and add your secret:
    ```toml
