@@ -179,3 +179,32 @@ div[role="menuitem"] {
   background-color: #181D2A !important;
   color: #fff;
 }
+
+/* =========================================================
+   HIDE STREAMLIT CHROME & CLOUD BADGES
+========================================================= */
+
+#MainMenu,
+footer,
+[data-testid="stMainMenu"],
+[data-testid="stToolbarActions"],
+[data-testid="stDecoration"],
+[data-testid="stStatusWidget"],
+[data-testid="stAppDeployButton"],
+[data-testid="manage-app-button"],
+.stDeployButton,
+div[class*="viewerBadge"],
+div[class*="styles_viewerBadge"],
+div[class*="profileContainer"],
+div[class*="profilePreview"],
+a[href*="streamlit.io/cloud"] {
+  display: none !important;
+  visibility: hidden !important;
+}
+
+[data-testid="stExpandSidebarButton"],
+[data-testid="stSidebarCollapseButton"] button {
+  display: inline-flex !important;
+  visibility: visible !important;
+  color: #ffffff !important;
+}

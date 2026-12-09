@@ -1,4 +1,5 @@
 import os
+from pathlib import Path
 import streamlit as st
 import streamlit.components.v1 as components
 import base64
@@ -6,7 +7,7 @@ import base64
 
 def load_css(file_path):
     if os.path.exists(file_path):
-        with open(file_path) as f:
+        with open(file_path, encoding="utf-8") as f:
             st.markdown(f"<style>{f.read()}</style>", unsafe_allow_html=True)
 
 
@@ -33,7 +34,9 @@ def inject_local_font(font_path, font_name):
     """, unsafe_allow_html=True)
 
 def inject_webrtc_styles():
-    font_path = os.path.join(os.getcwd(), "static", "AdobeClean.otf")
+    font_path = str(
+        Path(__file__).resolve().parent.parent.parent / "static" / "AdobeClean.otf"
+    )
     
     if not os.path.exists(font_path):
         return

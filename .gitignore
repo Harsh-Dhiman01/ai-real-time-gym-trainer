@@ -1,20 +1,29 @@
 # Python
 __pycache__/
-*.pyc
+*.py[cod]
+*.pyo
+*.pyd
 
-# Virtual environment
+# Virtual environments
 venv/
+.venv/
+Main App/venv/
+Main App/.venv/
+
+# Environment variables & secrets
+.env
 .env/
+Main App/.env
+.streamlit/secrets.toml
+Main App/.streamlit/secrets.toml
+
+# Database
+*.db
+Main App/data.db
 
 # OS files
 .DS_Store
 Thumbs.db
 
-# Database
-Main App/data.db
-
 # Logs
 *.log
-
-# Adobe font license prohibits unauthorized redistribution
-Main App/static/AdobeClean.otf

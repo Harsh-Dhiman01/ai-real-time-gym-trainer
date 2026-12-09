@@ -1,6 +1,26 @@
 import streamlit as st
 
 
+_METRIC_DEFAULTS = {
+    # Common Angles
+    "knee_angle": 0,
+    "back_angle": 0,
+    "elbow_angle": 0,
+    "front_knee_angle": 0,
+    "torso_angle": 0,
+
+    # Status fields
+    "depth_status": "N/A",
+    "body_alignment": "N/A",
+    "hip_status": "N/A",
+    "shoulder_status": "N/A",
+    "swing_status": "N/A",
+    "extension_status": "N/A",
+    "back_arch_status": "N/A",
+    "balance_status": "N/A",
+}
+
+
 def initial_session_defaults():
     defaults = {
         "reps": 0,
@@ -9,11 +29,14 @@ def initial_session_defaults():
         "sets_completed": 0,
         "current_set_reps": 0,
         "workout_complete": False,
+        "workout_completed": False,
         "last_notified_sets_completed": 0,
         "last_notified_workout_complete": False,
         "last_saved_sets_completed": 0,
         "set_cycle_started_at": 0.0,
         "last_exercise_type": "Squats",
+        "coach_feedback": None,
+        "audio_to_play": None,
 
         # Workout plan (set before starting)
         "workout_started": False,
@@ -21,24 +44,26 @@ def initial_session_defaults():
         "plan_sets": 3,
         "plan_reps": 10,
 
-        # Common Angles
-        "knee_angle": 0,
-        "back_angle": 0,
-        "elbow_angle": 0,
-        "front_knee_angle": 0,
-        "torso_angle": 0,
-
-        # Status fields
-        "depth_status": "N/A",
-        "body_alignment": "N/A",
-        "hip_status": "N/A",
-        "shoulder_status": "N/A",
-        "swing_status": "N/A",
-        "extension_status": "N/A",
-        "back_arch_status": "N/A",
-        "balance_status": "N/A",
+        **_METRIC_DEFAULTS,
     }
 
     for key, value in defaults.items():
         if key not in st.session_state:
             st.session_state[key] = value
+
+
+def reset_workout_state():
+    """Reset per-workout counters and live form metrics for a clean session."""
+    st.session_state.reps = 0
+    st.session_state.sets_completed = 0
+    st.session_state.current_set_reps = 0
+    st.session_state.workout_complete = False
+    st.session_state.workout_completed = False
+    st.session_state.last_notified_sets_completed = 0
+    st.session_state.last_notified_workout_complete = False
+    st.session_state.last_saved_sets_completed = 0
+    st.session_state.coach_feedback = None
+    st.session_state.audio_to_play = None
+
+    for key, value in _METRIC_DEFAULTS.items():
+        st.session_state[key] = value
