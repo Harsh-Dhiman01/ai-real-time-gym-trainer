@@ -1,4 +1,7 @@
 libgl1
+libgles2
+libegl1
+libusb-1.0-0
 libglib2.0-0t64
 libsm6
 libxext6
